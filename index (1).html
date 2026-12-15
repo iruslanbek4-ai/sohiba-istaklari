@@ -1,0 +1,328 @@
+<!DOCTYPE html>
+<html lang="uz">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<title>Sohiba istaklari</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<style>
+  :root{
+    --bg:#fff6f8; --card:#ffffff; --pink:#e85d8c; --pink2:#f7a8c4; --gold:#c99a3b;
+    --text:#3a2530; --muted:#9a7d88; --line:#f3dbe3; --ok:#3aa76d;
+  }
+  *{box-sizing:border-box;margin:0;padding:0;-webkit-tap-highlight-color:transparent}
+  body{font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,sans-serif;background:var(--bg);color:var(--text);min-height:100vh;padding-bottom:100px}
+  header{background:linear-gradient(135deg,#f26b9a,#f7a8c4 60%,#ffd9a8);color:#fff;padding:26px 18px 22px;border-radius:0 0 26px 26px;box-shadow:0 6px 20px rgba(232,93,140,.25)}
+  header h1{font-size:26px;font-weight:800;letter-spacing:.3px}
+  header p{opacity:.95;font-size:14px;margin-top:4px;font-style:italic}
+  .stats{display:flex;gap:10px;margin-top:16px}
+  .stat{flex:1;background:rgba(255,255,255,.22);border-radius:14px;padding:10px;text-align:center;backdrop-filter:blur(4px)}
+  .stat b{display:block;font-size:22px}
+  .stat span{font-size:12px;opacity:.95}
+  .chips{display:flex;gap:8px;overflow-x:auto;padding:16px 14px 6px;scrollbar-width:none}
+  .chips::-webkit-scrollbar{display:none}
+  .chip{flex:0 0 auto;border:1px solid var(--line);background:#fff;color:var(--text);padding:8px 14px;border-radius:20px;font-size:14px;cursor:pointer;white-space:nowrap}
+  .chip.active{background:var(--pink);color:#fff;border-color:var(--pink)}
+  .grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(155px,1fr));gap:12px;padding:12px 14px}
+  .card{background:var(--card);border-radius:18px;overflow:hidden;box-shadow:0 3px 12px rgba(58,37,48,.08);cursor:pointer;position:relative;transition:transform .15s}
+  .card:active{transform:scale(.97)}
+  .card .img{aspect-ratio:1/1;background:#fbe9ef center/cover no-repeat;display:flex;align-items:center;justify-content:center;font-size:46px}
+  .card .info{padding:10px 11px 12px}
+  .card .t{font-weight:700;font-size:15px;line-height:1.25;overflow:hidden;display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical}
+  .card .c{font-size:12px;color:var(--muted);margin-top:4px}
+  .card .stars{color:var(--gold);font-size:12px;margin-top:3px}
+  .card.done .img{filter:grayscale(.2) brightness(.9)}
+  .badge{position:absolute;top:8px;right:8px;background:var(--ok);color:#fff;font-size:11px;font-weight:700;padding:4px 8px;border-radius:10px}
+  .cnt{position:absolute;top:8px;left:8px;background:rgba(0,0,0,.45);color:#fff;font-size:11px;padding:3px 7px;border-radius:10px}
+  .empty{text-align:center;color:var(--muted);padding:50px 30px;font-size:15px;line-height:1.6}
+  .empty div{font-size:56px;margin-bottom:10px}
+  .fab{position:fixed;right:20px;bottom:24px;width:62px;height:62px;border-radius:50%;border:none;background:linear-gradient(135deg,#e85d8c,#f58fb3);color:#fff;font-size:34px;box-shadow:0 8px 22px rgba(232,93,140,.45);cursor:pointer;z-index:5}
+  .foot{text-align:center;padding:20px 14px;display:flex;gap:10px;justify-content:center;flex-wrap:wrap}
+  .link{background:none;border:1px dashed var(--pink2);color:var(--pink);padding:8px 14px;border-radius:12px;font-size:13px;cursor:pointer}
+  /* modal */
+  .overlay{position:fixed;inset:0;background:rgba(40,20,30,.5);display:none;align-items:flex-end;justify-content:center;z-index:10}
+  .overlay.show{display:flex}
+  .sheet{background:#fff;width:100%;max-width:560px;max-height:92vh;overflow-y:auto;border-radius:24px 24px 0 0;padding:20px 18px 28px;animation:up .22s ease}
+  @keyframes up{from{transform:translateY(40px);opacity:0}to{transform:none;opacity:1}}
+  .sheet h2{font-size:20px;margin-bottom:14px}
+  label{display:block;font-size:13px;color:var(--muted);margin:12px 0 6px;font-weight:600}
+  input[type=text],input[type=number],input[type=date],textarea,select{width:100%;border:1.5px solid var(--line);border-radius:12px;padding:11px 12px;font-size:15px;font-family:inherit;color:var(--text);background:#fffafb;outline:none}
+  input:focus,textarea:focus,select:focus{border-color:var(--pink2)}
+  textarea{resize:vertical;min-height:70px}
+  .cats{display:flex;flex-wrap:wrap;gap:7px}
+  .cats .chip{font-size:13px;padding:7px 11px}
+  .photos{display:flex;gap:8px;flex-wrap:wrap}
+  .ph{width:78px;height:78px;border-radius:12px;background:#fbe9ef center/cover;position:relative}
+  .ph button{position:absolute;top:-6px;right:-6px;width:22px;height:22px;border-radius:50%;border:none;background:#d9365f;color:#fff;font-size:13px;cursor:pointer}
+  .addph{width:78px;height:78px;border-radius:12px;border:2px dashed var(--pink2);display:flex;flex-direction:column;align-items:center;justify-content:center;color:var(--pink);font-size:26px;cursor:pointer;background:#fff6f9}
+  .addph small{font-size:11px}
+  .rate{display:flex;gap:6px;font-size:28px;cursor:pointer;color:#e6d3b0}
+  .rate span.on{color:var(--gold)}
+  .row{display:flex;gap:10px}.row>div{flex:1}
+  .btns{display:flex;gap:10px;margin-top:20px}
+  .btn{flex:1;border:none;border-radius:14px;padding:14px;font-size:15px;font-weight:700;cursor:pointer}
+  .btn.main{background:var(--pink);color:#fff}
+  .btn.ghost{background:#f6eef1;color:var(--text)}
+  .btn.ok{background:var(--ok);color:#fff}
+  .btn.del{background:#fde4ea;color:#c42d55}
+  /* viewer */
+  .gallery{display:flex;overflow-x:auto;scroll-snap-type:x mandatory;gap:8px;margin:-4px -4px 12px;border-radius:16px}
+  .gallery img{flex:0 0 100%;width:100%;max-height:55vh;object-fit:cover;border-radius:16px;scroll-snap-align:center}
+  .vt{font-size:22px;font-weight:800}
+  .vmeta{color:var(--muted);font-size:14px;margin-top:6px;line-height:1.6}
+  .vnote{margin-top:12px;font-size:15px;line-height:1.55;white-space:pre-wrap;background:#fff6f8;padding:12px;border-radius:12px}
+  .toast{position:fixed;left:50%;bottom:100px;transform:translateX(-50%);background:#3a2530;color:#fff;padding:10px 18px;border-radius:20px;font-size:14px;opacity:0;transition:.25s;z-index:20;pointer-events:none}
+  .toast.show{opacity:.95}
+</style>
+</head>
+<body>
+
+<header>
+  <h1>💖 Sohiba istaklari</h1>
+  <p>Orzular — rejaning boshlanishi ✨</p>
+  <div class="stats">
+    <div class="stat"><b id="sAll">0</b><span>Istaklar</span></div>
+    <div class="stat"><b id="sDone">0</b><span>Amalga oshdi</span></div>
+    <div class="stat"><b id="sLeft">0</b><span>Kutilmoqda</span></div>
+  </div>
+</header>
+
+<div class="chips" id="filters"></div>
+<div class="grid" id="grid"></div>
+<div class="empty" id="empty" style="display:none"><div>🌸</div>Hali istak yo'q.<br>Pastdagi <b>+</b> tugmasini bosib, birinchi orzuingizni rasmi bilan qo'shing!</div>
+
+<div class="foot">
+  <button class="link" onclick="exportData()">⬇️ Zaxira nusxa olish</button>
+  <button class="link" onclick="document.getElementById('imp').click()">⬆️ Zaxiradan tiklash</button>
+  <input type="file" id="imp" accept=".json,application/json" hidden onchange="importData(this)">
+</div>
+
+<button class="fab" onclick="openForm()">+</button>
+
+<!-- Qo'shish / tahrirlash -->
+<div class="overlay" id="formOv" onclick="if(event.target===this)closeForm()">
+  <div class="sheet">
+    <h2 id="formTitle">✨ Yangi istak</h2>
+
+    <label>Rasmlar (5 tagacha)</label>
+    <div class="photos" id="photos"></div>
+    <input type="file" id="fileIn" accept="image/*" multiple hidden onchange="addPhotos(this)">
+
+    <label>Nima istaysiz?</label>
+    <input type="text" id="fTitle" placeholder="Masalan: Oq Malibu, dengiz bo'yidagi uy...">
+
+    <label>Bo'lim</label>
+    <div class="cats" id="fCats"></div>
+
+    <label>Qanchalik istaysiz?</label>
+    <div class="rate" id="fRate"></div>
+
+    <div class="row">
+      <div><label>Taxminiy narxi</label><input type="text" id="fPrice" placeholder="50 000 $"></div>
+      <div><label>Qachongacha</label><input type="date" id="fDate"></div>
+    </div>
+
+    <label>Izoh / nega istayman</label>
+    <textarea id="fNote" placeholder="Rangi, modeli, qayerdan, nima uchun muhim..."></textarea>
+
+    <div class="btns">
+      <button class="btn ghost" onclick="closeForm()">Bekor</button>
+      <button class="btn main" onclick="saveWish()">Saqlash 💖</button>
+    </div>
+  </div>
+</div>
+
+<!-- Ko'rish -->
+<div class="overlay" id="viewOv" onclick="if(event.target===this)closeView()">
+  <div class="sheet" id="viewBox"></div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+const tg = window.Telegram && Telegram.WebApp;
+if (tg) { try { tg.ready(); tg.expand(); tg.setHeaderColor && tg.setHeaderColor('#f26b9a'); } catch(e){} }
+
+const CATS = [
+  {id:'uy', n:'Uy', e:'🏡'},
+  {id:'mashina', n:'Mashina', e:'🚗'},
+  {id:'boylik', n:'Davlat / boylik', e:'💰'},
+  {id:'sovga', n:'Sovg\'alar', e:'🎁'},
+  {id:'zargarlik', n:'Zargarlik', e:'💍'},
+  {id:'kiyim', n:'Kiyim / go\'zallik', e:'👗'},
+  {id:'sayohat', n:'Sayohat', e:'✈️'},
+  {id:'texnika', n:'Texnika', e:'📱'},
+  {id:'boshqa', n:'Boshqa', e:'🌟'}
+];
+const cat = id => CATS.find(c=>c.id===id) || CATS[CATS.length-1];
+
+/* ---------- IndexedDB ---------- */
+let db;
+function openDB(){
+  return new Promise((res,rej)=>{
+    const r = indexedDB.open('sohiba_istaklari',1);
+    r.onupgradeneeded = () => r.result.createObjectStore('wishes',{keyPath:'id'});
+    r.onsuccess = () => { db = r.result; res(); };
+    r.onerror = () => rej(r.error);
+  });
+}
+function tx(mode){ return db.transaction('wishes',mode).objectStore('wishes'); }
+function getAll(){ return new Promise(res=>{ const q=tx('readonly').getAll(); q.onsuccess=()=>res(q.result||[]); }); }
+function put(w){ return new Promise((res,rej)=>{ const q=tx('readwrite').put(w); q.onsuccess=res; q.onerror=()=>rej(q.error); }); }
+function del(id){ return new Promise(res=>{ const q=tx('readwrite').delete(id); q.onsuccess=res; }); }
+
+let wishes = [];
+let filter = 'all';
+
+/* ---------- Ko'rsatish ---------- */
+async function load(){ wishes = await getAll(); wishes.sort((a,b)=>b.created-a.created); render(); }
+
+function render(){
+  const done = wishes.filter(w=>w.done).length;
+  sAll.textContent = wishes.length; sDone.textContent = done; sLeft.textContent = wishes.length - done;
+
+  const f = [{id:'all',n:'Hammasi',e:'💖'}, ...CATS, {id:'done',n:'Amalga oshgan',e:'✅'}];
+  filters.innerHTML = f.map(c=>{
+    const k = c.id==='all' ? wishes.length : c.id==='done' ? done : wishes.filter(w=>w.cat===c.id).length;
+    if (k===0 && !['all',filter].includes(c.id)) return '';
+    return `<button class="chip ${filter===c.id?'active':''}" onclick="setFilter('${c.id}')">${c.e} ${c.n} ${k?'· '+k:''}</button>`;
+  }).join('');
+
+  let list = wishes;
+  if (filter==='done') list = wishes.filter(w=>w.done);
+  else if (filter!=='all') list = wishes.filter(w=>w.cat===filter);
+  list = [...list].sort((a,b)=>(a.done-b.done) || (b.rate-a.rate) || (b.created-a.created));
+
+  empty.style.display = list.length ? 'none' : 'block';
+  grid.innerHTML = list.map(w=>{
+    const c = cat(w.cat), p = w.photos && w.photos[0];
+    return `<div class="card ${w.done?'done':''}" onclick="openView('${w.id}')">
+      <div class="img" style="${p?`background-image:url(${p})`:''}">${p?'':c.e}</div>
+      ${w.done?'<div class="badge">✓ Bor!</div>':''}
+      ${w.photos && w.photos.length>1?`<div class="cnt">📷 ${w.photos.length}</div>`:''}
+      <div class="info">
+        <div class="t">${esc(w.title)}</div>
+        <div class="c">${c.e} ${c.n}${w.price?' · '+esc(w.price):''}</div>
+        <div class="stars">${'★'.repeat(w.rate||0)}${'☆'.repeat(5-(w.rate||0))}</div>
+      </div></div>`;
+  }).join('');
+}
+function setFilter(id){ filter=id; render(); }
+function esc(s){ return String(s||'').replace(/[&<>"']/g,m=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m])); }
+
+/* ---------- Forma ---------- */
+let edit = null, fPhotos = [], fCat = 'sovga', fRateV = 5;
+
+function openForm(w){
+  edit = w || null;
+  fPhotos = w ? [...(w.photos||[])] : [];
+  fCat = w ? w.cat : (filter!=='all'&&filter!=='done'?filter:'sovga');
+  fRateV = w ? (w.rate||5) : 5;
+  formTitle.textContent = w ? '✏️ Tahrirlash' : '✨ Yangi istak';
+  fTitle.value = w ? w.title : ''; fPrice.value = w ? (w.price||'') : '';
+  fDate.value = w ? (w.date||'') : ''; fNote.value = w ? (w.note||'') : '';
+  drawForm(); formOv.classList.add('show');
+}
+function closeForm(){ formOv.classList.remove('show'); }
+function drawForm(){
+  photos.innerHTML = fPhotos.map((p,i)=>`<div class="ph" style="background-image:url(${p})"><button onclick="fPhotos.splice(${i},1);drawForm()">✕</button></div>`).join('')
+    + (fPhotos.length<5 ? `<div class="addph" onclick="fileIn.click()">📷<small>Rasm</small></div>` : '');
+  fCats.innerHTML = CATS.map(c=>`<button class="chip ${fCat===c.id?'active':''}" onclick="fCat='${c.id}';drawForm()">${c.e} ${c.n}</button>`).join('');
+  fRate.innerHTML = [1,2,3,4,5].map(i=>`<span class="${i<=fRateV?'on':''}" onclick="fRateV=${i};drawForm()">★</span>`).join('');
+}
+
+function compress(file){
+  return new Promise((res,rej)=>{
+    const rd = new FileReader();
+    rd.onload = () => {
+      const img = new Image();
+      img.onload = () => {
+        const max = 1100, k = Math.min(1, max/Math.max(img.width,img.height));
+        const cv = document.createElement('canvas');
+        cv.width = Math.round(img.width*k); cv.height = Math.round(img.height*k);
+        cv.getContext('2d').drawImage(img,0,0,cv.width,cv.height);
+        res(cv.toDataURL('image/jpeg',0.8));
+      };
+      img.onerror = rej; img.src = rd.result;
+    };
+    rd.onerror = rej; rd.readAsDataURL(file);
+  });
+}
+async function addPhotos(inp){
+  const files = [...inp.files].slice(0, 5-fPhotos.length);
+  for (const f of files){ try{ fPhotos.push(await compress(f)); }catch(e){ toast('Rasmni o\'qib bo\'lmadi'); } }
+  inp.value=''; drawForm();
+}
+
+async function saveWish(){
+  const title = fTitle.value.trim();
+  if (!title && !fPhotos.length){ toast('Nomini yozing yoki rasm qo\'shing'); return; }
+  const w = edit ? {...edit} : {id: Date.now().toString(36)+Math.random().toString(36).slice(2,6), created: Date.now(), done:false};
+  Object.assign(w, {title: title || cat(fCat).n, cat:fCat, rate:fRateV, price:fPrice.value.trim(), date:fDate.value, note:fNote.value.trim(), photos:fPhotos});
+  try { await put(w); } catch(e){ toast('Saqlab bo\'lmadi — xotira to\'lgan bo\'lishi mumkin'); return; }
+  closeForm(); await load(); toast(edit?'Yangilandi ✨':'Istak qo\'shildi 💖');
+  if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success');
+}
+
+/* ---------- Ko'rish ---------- */
+function openView(id){
+  const w = wishes.find(x=>x.id===id); if(!w) return;
+  const c = cat(w.cat);
+  viewBox.innerHTML = `
+    ${w.photos && w.photos.length ? `<div class="gallery">${w.photos.map(p=>`<img src="${p}">`).join('')}</div>` : `<div style="font-size:80px;text-align:center;padding:20px">${c.e}</div>`}
+    <div class="vt">${esc(w.title)} ${w.done?'✅':''}</div>
+    <div class="vmeta">${c.e} ${c.n}<br>
+      <span style="color:var(--gold)">${'★'.repeat(w.rate||0)}${'☆'.repeat(5-(w.rate||0))}</span>
+      ${w.price?'<br>💵 '+esc(w.price):''}
+      ${w.date?'<br>📅 '+w.date.split('-').reverse().join('.')+' gacha':''}
+      ${w.done&&w.doneAt?'<br>🎉 Amalga oshdi: '+new Date(w.doneAt).toLocaleDateString('ru-RU'):''}
+    </div>
+    ${w.note?`<div class="vnote">${esc(w.note)}</div>`:''}
+    <div class="btns">
+      <button class="btn ${w.done?'ghost':'ok'}" onclick="toggleDone('${w.id}')">${w.done?'↩️ Qaytarish':'🎉 Amalga oshdi!'}</button>
+    </div>
+    <div class="btns" style="margin-top:10px">
+      <button class="btn ghost" onclick="closeView();openForm(wishes.find(x=>x.id==='${w.id}'))">✏️ Tahrirlash</button>
+      <button class="btn del" onclick="removeWish('${w.id}')">🗑 O'chirish</button>
+    </div>`;
+  viewOv.classList.add('show');
+}
+function closeView(){ viewOv.classList.remove('show'); }
+
+async function toggleDone(id){
+  const w = wishes.find(x=>x.id===id); w.done = !w.done; w.doneAt = w.done ? Date.now() : null;
+  await put(w); closeView(); await load();
+  if (w.done){ toast('Tabriklaymiz! Orzu ushaldi 🎉'); if (tg && tg.HapticFeedback) tg.HapticFeedback.notificationOccurred('success'); }
+}
+function ask(msg){
+  return new Promise(res=>{ if (tg && tg.showConfirm && tg.platform!=='unknown') tg.showConfirm(msg, res); else res(confirm(msg)); });
+}
+async function removeWish(id){
+  if (!(await ask('Bu istakni o\'chirasizmi?'))) return;
+  await del(id); closeView(); await load(); toast('O\'chirildi');
+}
+
+/* ---------- Zaxira ---------- */
+function exportData(){
+  if (!wishes.length){ toast('Hali saqlanadigan narsa yo\'q'); return; }
+  const blob = new Blob([JSON.stringify({app:'sohiba-istaklari',v:1,wishes})],{type:'application/json'});
+  const a = document.createElement('a'); a.href = URL.createObjectURL(blob);
+  a.download = 'sohiba-istaklari-'+new Date().toISOString().slice(0,10)+'.json'; a.click();
+  toast('Zaxira fayl yuklandi');
+}
+async function importData(inp){
+  const f = inp.files[0]; if(!f) return;
+  try{
+    const d = JSON.parse(await f.text());
+    for (const w of (d.wishes||[])) await put(w);
+    await load(); toast((d.wishes||[]).length+' ta istak tiklandi');
+  }catch(e){ toast('Fayl noto\'g\'ri'); }
+  inp.value='';
+}
+
+let tt; function toast(m){ const t=document.getElementById('toast'); t.textContent=m; t.classList.add('show'); clearTimeout(tt); tt=setTimeout(()=>t.classList.remove('show'),2200); }
+
+openDB().then(load).catch(()=>{ empty.style.display='block'; empty.innerHTML='<div>⚠️</div>Xotira ochilmadi. Ilovani qayta oching.'; });
+</script>
+</body>
+</html>
